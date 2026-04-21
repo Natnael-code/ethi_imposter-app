@@ -1,5 +1,13 @@
 class Player {
   final String id;
   String name;
-  Player({required this.id, this.name = ''});
+  String? secretWord;
+  bool isImposter;
+
+  Player({
+    required this.id,
+    this.name = '',
+    this.isImposter = false,
+    this.secretWord = '',
+  });
 }

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import '../models/player.dart';
-import '../models/category.dart';
+import '../data/categories.dart'; // Verified correct path
 import '../widgets/category_card.dart';
 import '../widgets/custom_button.dart';
-import './reveal_screen.dart';
+import '../game_logic.dart'; // Ensure this matches your logic file path
+import 'word_reveal_screen.dart';
 
 class SetupScreen extends StatefulWidget {
   @override
@@ -26,15 +27,64 @@ class _SetupScreenState extends State<SetupScreen> {
       Player(id: 'p3', name: 'Player 3'),
     ];
 
+    // FIX: Changed 'words' to 'wordCount' and added the required 'words' list []
     categories = [
-      Category(id: 'animal', name: 'Animal', words: 77, emoji: '🐶'),
-      Category(id: 'fruit', name: 'Fruit', words: 55, emoji: '🍎'),
-      Category(id: 'food', name: 'Food', words: 63, emoji: '🍔'),
-      Category(id: 'objects', name: 'Objects', words: 78, emoji: '🧰'),
-      Category(id: 'celeb', name: 'Celebrities', words: 80, emoji: '🎤'),
-      Category(id: 'cities', name: 'Cities', words: 96, emoji: '🏙️'),
-      Category(id: 'countries', name: 'Countries', words: 70, emoji: '🌍'),
-      Category(id: 'body', name: 'Body & Health', words: 72, emoji: '💪'),
+      Category(
+        id: 'animal',
+        name: 'Animal',
+        wordCount: 77,
+        emoji: '🐶',
+        words: ['Lion', 'Tiger', 'Elephant'],
+      ),
+      Category(
+        id: 'fruit',
+        name: 'Fruit',
+        wordCount: 55,
+        emoji: '🍎',
+        words: ['Apple', 'Mango', 'Banana'],
+      ),
+      Category(
+        id: 'food',
+        name: 'Food',
+        wordCount: 63,
+        emoji: '🍔',
+        words: ['Injera', 'Shiro', 'Burger'],
+      ),
+      Category(
+        id: 'objects',
+        name: 'Objects',
+        wordCount: 78,
+        emoji: '🧰',
+        words: ['Hammer', 'Key', 'Phone'],
+      ),
+      Category(
+        id: 'celeb',
+        name: 'Celebrities',
+        wordCount: 80,
+        emoji: '🎤',
+        words: ['Abel', 'The Weeknd', 'Drake'],
+      ),
+      Category(
+        id: 'cities',
+        name: 'Cities',
+        wordCount: 96,
+        emoji: '🏙️',
+        words: ['Addis Ababa', 'Dire Dawa', 'Jijiga'],
+      ),
+      Category(
+        id: 'countries',
+        name: 'Countries',
+        wordCount: 70,
+        emoji: '🌍',
+        words: ['Ethiopia', 'Kenya', 'USA'],
+      ),
+      Category(
+        id: 'body',
+        name: 'Body & Health',
+        wordCount: 72,
+        emoji: '💪',
+        words: ['Heart', 'Lungs', 'Muscle'],
+      ),
     ];
   }
 
@@ -73,7 +123,10 @@ class _SetupScreenState extends State<SetupScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Select Imposters', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Select Imposters',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
                   ListTile(
                     leading: Icon(Icons.swap_horiz),
                     title: Text('Random (1-2)'),
@@ -112,10 +165,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     ],
                   ),
                   ElevatedButton(
-                    onPressed: () {
-                      // Save selections if needed
-                      Navigator.pop(ctx);
-                    },
+                    onPressed: () => Navigator.pop(ctx),
                     child: Text('Done'),
                   ),
                 ],
@@ -129,22 +179,28 @@ class _SetupScreenState extends State<SetupScreen> {
 
   void _startGame() {
     final selected = categories.where((c) => c.selected).toList();
+
     if (players.length < 3) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please add at least 3 players.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Min 3 players required')));
       return;
     }
     if (selected.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please select at least one category.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Select a category')));
       return;
     }
+
+    // Logic call
+    GameEngine.setupGame(players, selected.first, 1);
+
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => RevealScreen(
-          players: players,
-          categories: selected,
-          timeLimitMinutes: timeLimitMinutes,
-        ),
+        builder: (_) =>
+            WordRevealScreen(players: players, category: selected.first),
       ),
     );
   }
@@ -158,10 +214,15 @@ class _SetupScreenState extends State<SetupScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Players
-            Text('How many players?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'How many players?',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 6),
-            Text('${players.length} players', style: TextStyle(fontSize: 14, color: Colors.white70)),
+            Text(
+              '${players.length} players',
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
             SizedBox(height: 6),
             ListView.builder(
               shrinkWrap: true,
@@ -180,9 +241,7 @@ class _SetupScreenState extends State<SetupScreen> {
                           onChanged: (val) => p.name = val,
                           controller: TextEditingController(text: p.name),
                           maxLength: 20,
-                          decoration: InputDecoration(
-                            hintText: 'Player name',
-                          ),
+                          decoration: InputDecoration(hintText: 'Player name'),
                         ),
                       ),
                       IconButton(
@@ -203,8 +262,10 @@ class _SetupScreenState extends State<SetupScreen> {
               ),
             ),
             SizedBox(height: 20),
-            // Categories
-            Text('Categories', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'Categories',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             GridView.builder(
               shrinkWrap: true,
@@ -225,52 +286,14 @@ class _SetupScreenState extends State<SetupScreen> {
                 );
               },
             ),
-            SizedBox(height: 12),
-            // Time Limit
-            Text('Time Limit', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            SwitchListTile(
-              title: Text('Enable Time Limit'),
-              value: timeLimitEnabled,
-              onChanged: (val) => setState(() => timeLimitEnabled = val),
-            ),
-            if (timeLimitEnabled)
-              Row(
-                children: [
-                  Expanded(child: Text('Time: ${timeLimitMinutes} Minutes', style: TextStyle(fontSize: 16))),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Slider(
-                      min: 1,
-                      max: 5,
-                      divisions: 4,
-                      value: timeLimitMinutes.toDouble(),
-                      onChanged: (val) => setState(() => timeLimitMinutes = val.toInt()),
-                    ),
-                  ),
-                ],
-              ),
-            SizedBox(height: 12),
-            // Game Mode (static)
-            Text('Game Mode', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              child: ListTile(
-                leading: CircleAvatar(child: Text('W')),
-                title: Text('Word Game'),
-                subtitle: Text("Find who doesn't know the secret word"),
-              ),
-            ),
-            SizedBox(height: 16),
-            // Start
+            SizedBox(height: 20),
             CustomButton(label: 'Start Game', onPressed: _startGame),
-            SizedBox(height: 8),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _showImpostersSheet,
         child: Icon(Icons.security),
-        tooltip: 'Select Imposters',
       ),
     );
   }

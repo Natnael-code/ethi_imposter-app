@@ -1,26 +1,41 @@
-// lib/game_logic.dart
+import 'dart:math';
+import '../models/player.dart';
+import '../data/categories.dart';
 
-class GameLogic {
-  // 1. The Word Bank
-  final List<Map<String, String>> _wordPairs = [
-    {"civilian": "Shiro (ሽሮ)", "imposter": "Misir (ምስር)"},
-    {"civilian": "Piasa (ፒያሳ)", "imposter": "Megenagna (መገናኛ)"},
-    {"civilian": "Lada (ላዳ)", "imposter": "Ride (ራይድ)"},
-  ];
+class GameEngine {
+  // This is the core logic that assigns words and imposters
+  static void setupGame(
+    List<Player> players,
+    Category category,
+    int imposterCount,
+  ) {
+    // 1. Reset all players
+    for (var p in players) {
+      p.isImposter = false;
+      p.secretWord = '';
+    }
 
-  // 2. State variables
-  String? currentCivilianWord;
-  String? currentImposterWord;
-  int? imposterIndex;
+    // 2. Pick the words (Civ vs Imp)
+    var wordList = List.from(category.words)..shuffle();
+    String civilianWord = wordList[0];
+    String imposterWord = wordList.length > 1 ? wordList[1] : "???";
 
-  // 3. Logic to start a new round
-  void setupNewRound(int totalPlayers) {
-    // Pick a random word pair
-    var randomPair = (_wordPairs..shuffle()).first;
-    currentCivilianWord = randomPair['civilian'];
-    currentImposterWord = randomPair['imposter'];
+    // 3. Randomly assign Imposters
+    var random = Random();
+    List<int> indices = Iterable<int>.generate(players.length).toList();
+    indices.shuffle();
 
-    // Pick a random player to be the imposter (0 to totalPlayers-1)
-    imposterIndex = (Iterable.generate(totalPlayers).toList()..shuffle()).first;
+    for (int i = 0; i < imposterCount; i++) {
+      int imposterIdx = indices[i];
+      players[imposterIdx].isImposter = true;
+      players[imposterIdx].secretWord = imposterWord;
+    }
+
+    // 4. Assign Civilian words to the rest
+    for (var p in players) {
+      if (!p.isImposter) {
+        p.secretWord = civilianWord;
+      }
+    }
   }
 }

@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../models/player.dart';
-import '../models/category.dart';
+import '../data/categories.dart';
 import './voting_screen.dart';
 
 class RevealScreen extends StatefulWidget {
@@ -45,7 +45,9 @@ class _RevealScreenState extends State<RevealScreen> {
 
   void _updateWord() {
     final selected = widget.categories.where((c) => c.selected).toList();
-    final String catName = selected.isNotEmpty ? selected.first.name : widget.categories.first.name;
+    final String catName = selected.isNotEmpty
+        ? selected.first.name
+        : widget.categories.first.name;
     final list = categoryWords[catName] ?? ['Word'];
     final idx = currentPlayerIndex % list.length;
     currentWord = list[idx];
@@ -62,7 +64,7 @@ class _RevealScreenState extends State<RevealScreen> {
       // proceed to voting
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => VotingScreen(players: [],)),
+        MaterialPageRoute(builder: (_) => VotingScreen(players: [])),
       );
     }
   }
@@ -87,7 +89,9 @@ class _RevealScreenState extends State<RevealScreen> {
                   borderRadius: BorderRadius.circular(20),
                   color: Colors.black87,
                   image: DecorationImage(
-                    image: NetworkImage('https://dummyimage.com/260x180/000/fff.png&text=Car'), // placeholder
+                    image: NetworkImage(
+                      'https://dummyimage.com/260x180/000/fff.png&text=Car',
+                    ), // placeholder
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -102,9 +106,17 @@ class _RevealScreenState extends State<RevealScreen> {
                         ? Text(
                             isImpostor ? '❌ You are the Imposter' : currentWord,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 28, color: Colors.white, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 28,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           )
-                        : Icon(Icons.directions_car, size: 72, color: Colors.white70),
+                        : Icon(
+                            Icons.directions_car,
+                            size: 72,
+                            color: Colors.white70,
+                          ),
                   ),
                 ),
               ),
@@ -120,14 +132,13 @@ class _RevealScreenState extends State<RevealScreen> {
                 ),
               SizedBox(height: 8),
               Text(
-                isImpostor ? 'You are the Impostor' : (showWord ? playerName : 'Waiting for word...'),
+                isImpostor
+                    ? 'You are the Impostor'
+                    : (showWord ? playerName : 'Waiting for word...'),
                 style: TextStyle(fontSize: 18, color: Colors.white),
               ),
               SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _showNext,
-                child: Text('Next Player'),
-              ),
+              ElevatedButton(onPressed: _showNext, child: Text('Next Player')),
             ],
           ),
         ),

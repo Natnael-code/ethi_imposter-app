@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/category.dart';
+import '../data/categories.dart';
 
 class CategoryCard extends StatelessWidget {
   final Category category;
@@ -30,10 +30,7 @@ class CategoryCard extends StatelessWidget {
             CircleAvatar(
               radius: 26,
               backgroundColor: Colors.white24,
-              child: Text(
-                category.emoji,
-                style: TextStyle(fontSize: 22),
-              ),
+              child: Text(category.emoji, style: TextStyle(fontSize: 22)),
             ),
             SizedBox(height: 8),
             Text(
