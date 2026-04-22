@@ -1,32 +1,197 @@
-import '../models/player.dart';
-import 'categories.dart';
+import '../data/categories.dart';
 
-class GameEngine {
-  // Changed GameCategory to Category to match your model
-  static void assignRoles(
-    List<Player> players,
-    Category selectedCategory,
-    int imposterCount,
-  ) {
-    // 1. Safety check: make sure we have words to pick from
-    if (selectedCategory.words.length < 2) return;
+class GameData {
+  static List<Category> allCategories = [
+    Category(
+      id: 'sport',
+      name: 'Sport',
+      wordCount: 5,
+      emoji: '⚽',
+      words: ['Football', 'Tennis', 'Basketball', 'Swimming', 'Boxing'],
+    ),
+    Category(
+      id: 'uni',
+      name: 'University',
+      wordCount: 5,
+      emoji: '🎓',
+      words: ['Dire Dawa Uni', 'AAU', 'Haramaya', 'ASTU', 'Jimma'],
+    ),
+    Category(
+      id: 'food',
+      name: 'Food',
+      wordCount: 5,
+      emoji: '🍔',
+      words: ['Injera', 'Pizza', 'Shiro', 'Burger', 'Doro Wat'],
+    ),
+    Category(
+      id: 'anime',
+      name: 'Anime',
+      emoji: '⚔️',
+      wordCount: 5,
+      words: [
+        'One Punch Man',
+        'Naruto',
+        'Demon Slayer',
+        'Death Note',
+        'Attack on Titan',
+      ],
+    ),
+    Category(
+      id: 'church',
+      name: 'Church',
+      emoji: '⛪',
+      wordCount: 5,
+      words: ['Meba', 'Keyboardist', 'Meriwoch', 'Medreke', 'Pastor'],
+    ),
+    Category(
+      id: 'betekersian',
+      name: 'በተክርስትያን',
+      emoji: '⛪',
+      wordCount: 5,
+      words: ['ቅዳሴ', 'ማህሌት', 'ሰንበት ትምህርት ቤት', 'መዘምራን', 'ታቦት'],
+    ),
+    Category(
+      id: 'bible',
+      name: 'Bible (ከመጽሃፍ ቅዱስ)',
+      emoji: '📖',
+      wordCount: 5,
+      words: ['Moses', 'David', 'Goliath', 'Paul', 'Noah'],
+    ),
+    Category(
+      id: 'chebsi',
+      name: 'Chebsi (መጠጥ)',
+      emoji: '🍻',
+      wordCount: 5,
+      words: ['Beer', 'Wine', 'Vodka', 'Whisky', 'Draught'],
+    ),
+    Category(
+      id: 'character',
+      name: 'Character',
+      emoji: '🎭',
+      wordCount: 5,
+      words: ['Honest', 'Brave', 'Angry', 'Lazy', 'Smart'],
+    ),
+    Category(
+      id: 'culture',
+      name: 'Culture',
+      emoji: '🏺',
+      wordCount: 5,
+      words: [
+        'Coffee Ceremony',
+        'Eskista',
+        'Traditional Dress',
+        'Harari Basket',
+        'Bulko',
+      ],
+    ),
+    Category(
+      id: 'country',
+      name: 'Country',
+      emoji: '🌍',
+      wordCount: 5,
+      words: ['Ethiopia', 'Kenya', 'USA', 'Germany', 'China'],
+    ),
+    Category(
+      id: 'film',
+      name: 'Film',
+      emoji: '🎬',
+      wordCount: 5,
+      words: [
+        'Shutter Island',
+        'The Sopranos',
+        'Inception',
+        'Batman',
+        'Snowfall',
+      ],
+    ),
+    Category(
+      id: 'artist',
+      name: 'Artist',
+      emoji: '🎤',
+      wordCount: 5,
+      words: ['Teddy Afro', 'The Weeknd', 'Abel Kila', 'Rophnan', 'Drake'],
+    ),
+    Category(
+      id: 'school',
+      name: 'School',
+      emoji: '🏫',
+      wordCount: 5,
+      words: ['Blackboard', 'Uniform', 'Exam', 'Library', 'Teacher'],
+    ),
+    Category(
+      id: 'animal',
+      name: 'Animal',
+      emoji: '🦁',
+      wordCount: 5,
+      words: ['Lion', 'Elephant', 'Hyena', 'Giraffe', 'Monkey'],
+    ),
+    Category(
+      id: 'holiday',
+      name: 'Holiday',
+      emoji: '🎉',
+      wordCount: 5,
+      words: ['Genna', 'Fasika', 'Meskel', 'Eid al-Fitr', 'Enkutatash'],
+    ),
+    Category(
+      id: 'work',
+      name: 'Work',
+      emoji: '💼',
+      wordCount: 5,
+      words: ['Office', 'Salary', 'Meeting', 'Promotion', 'Manager'],
+    ),
+    Category(
+      id: 'quran',
+      name: 'Quran',
+      emoji: '☪️',
+      wordCount: 5,
+      words: ['Surah', 'Ayah', 'Tajweed', 'Hafiz', 'Mishary'],
+    ),
+    Category(
+      id: 'object',
+      name: 'Object',
+      emoji: '📦',
+      wordCount: 5,
+      words: ['Key', 'Laptop', 'Watch', 'Mirror', 'Phone'],
+    ),
+    Category(
+      id: 'tech',
+      name: 'AI & Code',
+      emoji: '🤖',
+      wordCount: 5,
+      words: ['Python', 'Neural Network', 'GitHub', 'Algorithm', 'Database'],
+    ),
 
-    // 2. Pick two random words
-    var words = List.from(selectedCategory.words)..shuffle();
-    String civilianWord = words[0];
-    String imposterWord = words[1];
-
-    // 3. Shuffling the players list to pick random imposters
-    players.shuffle();
-
-    for (int i = 0; i < players.length; i++) {
-      if (i < imposterCount) {
-        players[i].isImposter = true;
-        players[i].secretWord = imposterWord;
-      } else {
-        players[i].isImposter = false;
-        players[i].secretWord = civilianWord;
-      }
-    }
-  }
+    Category(
+      id: 'legends',
+      name: 'Legends (ታዋቂ ሰዎች)',
+      emoji: '👑',
+      wordCount: 8,
+      words: [
+        'Emperor Menelik',
+        'Queen Taytu',
+        'Abebe Bikila',
+        'Haile Selassie',
+        'Lucy (Dinknesh)',
+        'King Lalibela',
+        'Derartu Tulu',
+        'Tewodros II',
+      ],
+    ),
+    Category(
+      id: 'childhood',
+      name: 'Childhood Games',
+      emoji: '🧒',
+      wordCount: 8,
+      words: [
+        'Segno-Maksegno',
+        'Hide and Seek',
+        'Marble (Goli)',
+        'Kuss',
+        'Arenguade-Bicha-Kay',
+        'Bicycle',
+        'Skipping Rope',
+        'Football',
+      ],
+    ),
+  ];
 }
