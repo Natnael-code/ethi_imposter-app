@@ -9,7 +9,8 @@ class RevealScreen extends StatefulWidget {
   final List<Category> categories;
   final int timeLimitMinutes;
 
-  RevealScreen({
+  const RevealScreen({
+    super.key,
     required this.players,
     required this.categories,
     this.timeLimitMinutes = 2,

@@ -6,8 +6,14 @@ import './voting_screen.dart';
 class WordRevealScreen extends StatefulWidget {
   final List<Player> players;
   final Category category;
+  final int timerMinutes;
 
-  WordRevealScreen({required this.players, required this.category});
+  const WordRevealScreen({
+    super.key,
+    required this.players,
+    required this.category,
+    required this.timerMinutes,
+  });
 
   @override
   _WordRevealScreenState createState() => _WordRevealScreenState();

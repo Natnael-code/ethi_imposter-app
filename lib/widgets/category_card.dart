@@ -1,50 +1,56 @@
 import 'package:flutter/material.dart';
-import '../data/categories.dart';
+import '../data/categories.dart'; // Ensure correct path
 
 class CategoryCard extends StatelessWidget {
   final Category category;
-  final VoidCallback onTap;
   final bool isSelected;
+  final VoidCallback onTap;
 
   const CategoryCard({
-    Key? key,
+    super.key,
     required this.category,
+    required this.isSelected,
     required this.onTap,
-    this.isSelected = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: isSelected ? Colors.blue[700] : Colors.blue[800],
-          border: Border.all(color: Colors.blueAccent, width: 2),
+          // BOLD CHANGE: Bright Blue background if selected, White if not
+          color: isSelected ? Colors.blue.shade700 : Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            // BOLD CHANGE: Thick orange border if selected
+            color: isSelected ? Colors.orange : Colors.grey.shade300,
+            width: isSelected ? 4 : 1,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.blue.withOpacity(0.4),
+                    blurRadius: 10,
+                    spreadRadius: 2,
+                  ),
+                ]
+              : [],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircleAvatar(
-              radius: 26,
-              backgroundColor: Colors.white24,
-              child: Text(category.emoji, style: TextStyle(fontSize: 22)),
-            ),
-            SizedBox(height: 8),
+            Text(category.emoji, style: const TextStyle(fontSize: 30)),
+            const SizedBox(height: 5),
             Text(
               category.name,
-              textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white,
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
+                // BOLD CHANGE: White text on blue background
+                color: isSelected ? Colors.white : Colors.black87,
               ),
-            ),
-            SizedBox(height: 6),
-            Text(
-              '${category.words} words',
-              style: TextStyle(color: Colors.white70, fontSize: 12),
             ),
           ],
         ),

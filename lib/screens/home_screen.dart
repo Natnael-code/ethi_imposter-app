@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'setup_screen.dart';
 
 class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -26,10 +28,10 @@ class HomeScreen extends StatelessWidget {
                   MaterialPageRoute(builder: (_) => SetupScreen()),
                 );
               },
-              child: Text("Start Game"),
               style: ElevatedButton.styleFrom(
                 padding: EdgeInsets.symmetric(horizontal: 28, vertical: 12),
               ),
+              child: Text("Start Game"),
             ),
           ],
         ),

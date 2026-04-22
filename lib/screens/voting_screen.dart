@@ -3,7 +3,7 @@ import '../models/player.dart';
 
 class VotingScreen extends StatelessWidget {
   final List<Player> players;
-  VotingScreen({required this.players});
+  const VotingScreen({super.key, required this.players});
 
   @override
   Widget build(BuildContext context) {

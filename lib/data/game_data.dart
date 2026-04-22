@@ -1,4 +1,3 @@
-import 'dart:math';
 import '../models/player.dart';
 import 'categories.dart';
 
