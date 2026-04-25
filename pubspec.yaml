@@ -29,9 +29,9 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   flutter:
-    sdk: flutterስ
-flutter_localizations: # Add this line
     sdk: flutter
+
+  # The next line MUST have exactly 2 spaces before it
   google_fonts: ^6.2.1 # Add this package
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
