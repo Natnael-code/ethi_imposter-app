@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/player.dart';
 import './voting_screen.dart';
 import 'dart:async';
-import 'dart:math' as math; // Required for card rotation
+import 'dart:math' as math;
 
 class WordRevealScreen extends StatefulWidget {
   final List<Player> players;
@@ -28,15 +28,12 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
   int _secondsRemaining = 0;
   Timer? _timer;
   bool _gameStarted = false;
-
-  // 1. Randomization Logic
   late List<Player> randomizedPlayers;
 
   @override
   void initState() {
     super.initState();
     _secondsRemaining = widget.timerMinutes * 60;
-    // Shuffle the players list so the order is different every game
     randomizedPlayers = List.from(widget.players)..shuffle();
   }
 
@@ -72,11 +69,16 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
     super.dispose();
   }
 
-  void _nextPlayer() {
+  // 1. FIX: RESET showWord FIRST to hide the identity before changing player
+  void _nextPlayer() async {
+    setState(() => showWord = false); // Flip card back to front
+
+    // Wait for the flip animation to finish (600ms) before changing the index
+    await Future.delayed(const Duration(milliseconds: 600));
+
     if (currentIndex < randomizedPlayers.length - 1) {
       setState(() {
         currentIndex++;
-        showWord = false;
       });
     } else {
       _startCountdown();
@@ -93,7 +95,7 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
   Widget build(BuildContext context) {
     if (_gameStarted) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0F0F1E),
+        backgroundColor: const Color(0xFF1B2420), // Earthy Navy-Green
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -104,15 +106,16 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
                   color: Colors.white70,
                   fontSize: 18,
                   letterSpacing: 2,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 10),
               Text(
                 _formatTime(_secondsRemaining),
                 style: const TextStyle(
-                  color: Colors.redAccent,
+                  color: Color(0xFFD4A373),
                   fontSize: 80,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
                   fontFamily: 'monospace',
                 ),
               ),
@@ -120,20 +123,21 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
               ElevatedButton(
                 onPressed: _goToVoting,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orangeAccent,
+                  backgroundColor: const Color(0xFFD4A373),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 50,
                     vertical: 20,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
                 child: const Text(
                   "VOTE NOW",
                   style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1B2420),
+                    letterSpacing: 1.5,
                   ),
                 ),
               ),
@@ -146,72 +150,78 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
     final currentPlayer = randomizedPlayers[currentIndex];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1A2E), // Modern dark navy
+      backgroundColor: const Color(0xFF1B2420),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              "Pass to",
+              "PASS THE PHONE TO",
               style: TextStyle(
-                color: Colors.white.withOpacity(0.6),
-                fontSize: 18,
+                color: Colors.white.withOpacity(0.4),
+                fontSize: 14,
+                letterSpacing: 1,
+                fontWeight: FontWeight.bold,
               ),
             ),
             Text(
-              currentPlayer.name,
+              currentPlayer.name.toUpperCase(),
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 32,
+                fontSize: 36,
                 fontWeight: FontWeight.w900,
+                letterSpacing: 2,
               ),
             ),
             const SizedBox(height: 40),
 
-            // 2. Modern 3D Animated Card
+            // 2. GLOWING 3D CARD
             GestureDetector(
               onTap: () => setState(() => showWord = true),
               child: TweenAnimationBuilder(
                 tween: Tween<double>(begin: 0, end: showWord ? 180 : 0),
                 duration: const Duration(milliseconds: 600),
                 builder: (context, double val, child) {
-                  // Logic to flip the content halfway through the rotation
                   bool isBack = val >= 90;
+
+                  // Dynamic Glow Color
+                  Color glowColor = isBack
+                      ? (currentPlayer.isImposter
+                            ? Colors.redAccent
+                            : const Color(0xFFCCD5AE))
+                      : Colors.black45;
+
                   return Transform(
                     alignment: Alignment.center,
                     transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.001) // Perspective
+                      ..setEntry(3, 2, 0.001)
                       ..rotateY(val * math.pi / 180),
                     child: Container(
-                      width: 300,
-                      height: 400,
+                      width: 280,
+                      height: 380,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(30),
-                        gradient: isBack
-                            ? LinearGradient(
-                                colors: [Colors.white, Colors.grey[200]!],
-                              )
-                            : const LinearGradient(
-                                colors: [Color(0xFF2E2E4E), Color(0xFF161625)],
-                              ),
+                        color: isBack ? Colors.white : const Color(0xFF283618),
                         boxShadow: [
                           BoxShadow(
-                            color: isBack
-                                ? Colors.blue.withOpacity(0.3)
-                                : Colors.black54,
-                            blurRadius: 20,
+                            color: glowColor.withOpacity(0.5),
+                            blurRadius: 30,
+                            spreadRadius: 2,
                             offset: const Offset(0, 10),
                           ),
                         ],
-                        border: Border.all(color: Colors.white10, width: 1),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.1),
+                          width: 1.5,
+                        ),
                       ),
                       child: Center(
                         child: Transform(
-                          // Flip text back so it isn't mirrored
                           alignment: Alignment.center,
                           transform: Matrix4.identity()
                             ..rotateY(isBack ? math.pi : 0),
-                          child: isBack
+                          // 3. SECURITY: Empty widget while transitioning back to hide words
+                          child: (isBack && showWord)
                               ? _buildCardBack(currentPlayer)
                               : _buildCardFront(),
                         ),
@@ -227,11 +237,13 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
               ElevatedButton(
                 onPressed: _nextPlayer,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigoAccent,
-                  minimumSize: const Size(200, 60),
+                  backgroundColor: const Color(0xFFCCD5AE), // Sage Green
+                  minimumSize: const Size(220, 65),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(20),
                   ),
+                  elevation: 10,
+                  shadowColor: Colors.black38,
                 ),
                 child: Text(
                   currentIndex < randomizedPlayers.length - 1
@@ -239,8 +251,9 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
                       : "START THE ROUND",
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1B2420),
+                    letterSpacing: 1,
                   ),
                 ),
               ),
@@ -250,61 +263,68 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
     );
   }
 
-  // UI Component for the Un-flipped card
   Widget _buildCardFront() {
-    return const Column(
+    return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.touch_app, color: Colors.white54, size: 50),
-        SizedBox(height: 15),
-        Text(
-          "TAP TO REVEAL\nYOUR IDENTITY",
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.05),
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.fingerprint,
+            color: Color(0xFFCCD5AE),
+            size: 60,
+          ),
+        ),
+        const SizedBox(height: 20),
+        const Text(
+          "TAP TO REVEAL\nIDENTITY",
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.white54,
-            fontSize: 18,
-            fontWeight: FontWeight.w300,
-            letterSpacing: 1.2,
+            color: Colors.white38,
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 2,
           ),
         ),
       ],
     );
   }
 
-  // UI Component for the Revealed card
   Widget _buildCardBack(Player p) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          p.isImposter ? "YOU ARE THE" : "YOUR WORD IS",
-          style: TextStyle(
-            color: Colors.black54,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
+          p.isImposter ? "ROLE ASSIGNED" : "SECRET WORD",
+          style: const TextStyle(
+            color: Colors.black38,
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.5,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 15),
         Text(
           p.isImposter
               ? "🕵️\nIMPOSTER"
-              : (p.secretWord?.toUpperCase() ?? "NO WORD"), // Add ?. and ??
+              : (p.secretWord?.toUpperCase() ?? "ERROR"),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 34,
-            color: p.isImposter ? Colors.red[700] : Colors.blue[900],
+            fontSize: 38,
+            color: p.isImposter ? Colors.red[800] : const Color(0xFF283618),
             fontWeight: FontWeight.w900,
-            letterSpacing: 1,
+            letterSpacing: 1.5,
           ),
         ),
-        const SizedBox(height: 20),
-        const Text(
-          "Don't let the others see!",
-          style: TextStyle(
-            color: Colors.black26,
-            fontSize: 12,
-            fontStyle: FontStyle.italic,
-          ),
+        const SizedBox(height: 30),
+        const Icon(
+          Icons.visibility_off_rounded,
+          color: Colors.black12,
+          size: 30,
         ),
       ],
     );

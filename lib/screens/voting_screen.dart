@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/player.dart';
-import '../game_logic.dart'; // Ensure this matches your logic filename
+import '../game_logic.dart';
 import 'word_reveal_screen.dart';
 import 'dart:async';
 
@@ -13,7 +13,7 @@ class VotingScreen extends StatefulWidget {
   const VotingScreen({
     super.key,
     required this.players,
-    required this.category, // Required for Play Again to work
+    required this.category,
     required this.imposterCount,
     required this.timerMinutes,
   });
@@ -23,37 +23,63 @@ class VotingScreen extends StatefulWidget {
 }
 
 class _VotingScreenState extends State<VotingScreen> {
-  Player? selectedPlayer;
+  // 1. CHANGED: Now using a list to track multiple votes
+  List<Player> selectedPlayers = [];
   bool isAnimating = false;
   bool revealed = false;
+  int _countdown = 3;
+  Timer? _countdownTimer;
+
+  // Colors to match your Earthy vibe
+  final Color bgNavyGreen = const Color(0xFF1B2420);
+  final Color clayColor = const Color(0xFFD4A373);
+  final Color sageGreen = const Color(0xFFCCD5AE);
 
   List<Player> get realImposters =>
       widget.players.where((p) => p.isImposter).toList();
 
-  void _startRevealSequence() {
-    if (selectedPlayer == null) return;
-    setState(() => isAnimating = true);
+  void _toggleSelection(Player p) {
+    if (revealed) return;
+    setState(() {
+      if (selectedPlayers.contains(p)) {
+        selectedPlayers.remove(p);
+      } else {
+        if (selectedPlayers.length < widget.imposterCount) {
+          selectedPlayers.add(p);
+        }
+      }
+    });
+  }
 
-    Timer(const Duration(seconds: 2), () {
-      setState(() {
-        isAnimating = false;
-        revealed = true;
-      });
+  void _startRevealSequence() {
+    if (selectedPlayers.length < widget.imposterCount) return;
+
+    setState(() {
+      _countdown = 3;
+      isAnimating = true;
+    });
+
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_countdown > 1) {
+        setState(() => _countdown--);
+      } else {
+        timer.cancel();
+        setState(() {
+          isAnimating = false;
+          revealed = true;
+        });
+      }
     });
   }
 
   void _playAgain() {
-    // 1. Re-run the engine logic to assign NEW roles and a NEW word
     GameEngine.setupGame(widget.players, widget.category, widget.imposterCount);
-
-    // 2. Navigate back to Reveal Screen to start the new round
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => WordRevealScreen(
           players: widget.players,
           timerMinutes: widget.timerMinutes,
-          // Make sure WordRevealScreen also accepts these if you want to loop forever
           category: widget.category,
           imposterCount: widget.imposterCount,
         ),
@@ -62,9 +88,15 @@ class _VotingScreenState extends State<VotingScreen> {
   }
 
   @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1E),
+      backgroundColor: bgNavyGreen,
       body: Stack(
         children: [
           SafeArea(
@@ -73,9 +105,20 @@ class _VotingScreenState extends State<VotingScreen> {
               child: Column(
                 children: [
                   _buildHeader(),
+                  const SizedBox(height: 10),
+                  if (!revealed)
+                    Text(
+                      "Select ${widget.imposterCount} suspects",
+                      style: TextStyle(
+                        color: sageGreen,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   const SizedBox(height: 20),
                   Expanded(child: _buildPlayerList()),
-                  if (selectedPlayer != null && !revealed) _buildRevealButton(),
+                  if (selectedPlayers.length == widget.imposterCount &&
+                      !revealed)
+                    _buildRevealButton(),
                   if (revealed) _buildFinalResult(),
                 ],
               ),
@@ -87,13 +130,11 @@ class _VotingScreenState extends State<VotingScreen> {
     );
   }
 
-  // ... (Keep your _buildHeader and _buildPlayerList exactly as they are) ...
-
   Widget _buildHeader() {
     return Column(
       children: [
         Text(
-          revealed ? "THE VERDICT" : "THE TRIAL",
+          revealed ? "RESULTS" : "VOTING",
           style: const TextStyle(
             color: Colors.white,
             fontSize: 32,
@@ -101,7 +142,15 @@ class _VotingScreenState extends State<VotingScreen> {
             letterSpacing: 2,
           ),
         ),
-        Container(height: 2, width: 60, color: Colors.redAccent),
+        const SizedBox(height: 5),
+        Container(
+          height: 3,
+          width: 40,
+          decoration: BoxDecoration(
+            color: clayColor,
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
       ],
     );
   }
@@ -111,32 +160,53 @@ class _VotingScreenState extends State<VotingScreen> {
       itemCount: widget.players.length,
       itemBuilder: (context, i) {
         final p = widget.players[i];
-        final isSelected = selectedPlayer == p;
+        final isSelected = selectedPlayers.contains(p);
+
+        // After reveal, highlight correct and incorrect guesses
+        Color cardColor = Colors.white.withOpacity(0.05);
+        Color borderColor = Colors.white10;
+
+        if (revealed) {
+          if (p.isImposter) {
+            cardColor = Colors.redAccent.withOpacity(0.2);
+            borderColor = Colors.redAccent;
+          } else if (isSelected && !p.isImposter) {
+            cardColor = Colors.orangeAccent.withOpacity(0.1);
+            borderColor = Colors.orangeAccent;
+          }
+        } else if (isSelected) {
+          cardColor = clayColor.withOpacity(0.2);
+          borderColor = clayColor;
+        }
+
         return GestureDetector(
-          onTap: revealed ? null : () => setState(() => selectedPlayer = p),
+          onTap: () => _toggleSelection(p),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: const Duration(milliseconds: 250),
             margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? Colors.redAccent.withOpacity(0.2)
-                  : Colors.white.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(
-                color: isSelected ? Colors.redAccent : Colors.white10,
-                width: 2,
-              ),
+              color: cardColor,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: borderColor, width: 2),
+              boxShadow: isSelected && !revealed
+                  ? [
+                      BoxShadow(
+                        color: clayColor.withOpacity(0.2),
+                        blurRadius: 10,
+                      ),
+                    ]
+                  : [],
             ),
             child: Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: isSelected
-                      ? Colors.redAccent
-                      : Colors.white24,
+                  backgroundColor: isSelected ? clayColor : Colors.white10,
                   child: Text(
                     p.name[0],
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(
+                      color: isSelected ? bgNavyGreen : Colors.white,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 15),
@@ -150,7 +220,12 @@ class _VotingScreenState extends State<VotingScreen> {
                 ),
                 const Spacer(),
                 if (revealed && p.isImposter)
-                  const Icon(Icons.search, color: Colors.redAccent),
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.redAccent,
+                  ),
+                if (!revealed && isSelected)
+                  Icon(Icons.check_circle, color: clayColor),
               ],
             ),
           ),
@@ -165,15 +240,28 @@ class _VotingScreenState extends State<VotingScreen> {
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.redAccent,
         minimumSize: const Size(double.infinity, 65),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        elevation: 8,
       ),
-      child: Text("EXPOSE ${selectedPlayer!.name.toUpperCase()}"),
+      child: const Text(
+        "REVEAL IDENTITY",
+        style: TextStyle(
+          fontWeight: FontWeight.w900,
+          letterSpacing: 1.5,
+          color: Colors.white,
+        ),
+      ),
     );
   }
 
   Widget _buildFinalResult() {
-    bool caught = selectedPlayer!.isImposter;
-    String imposterNames = realImposters.map((p) => p.name).join(", ");
+    // Check if ALL selected players are imposters
+    int caughtCount = selectedPlayers.where((p) => p.isImposter).length;
+    bool totalVictory = caughtCount == widget.imposterCount;
+
+    // Get the word (assumes all players had the same word)
+    String secretWord =
+        widget.players.firstWhere((p) => !p.isImposter).secretWord ?? "Unknown";
 
     return Column(
       children: [
@@ -181,34 +269,45 @@ class _VotingScreenState extends State<VotingScreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: caught
-                ? Colors.green.withOpacity(0.1)
-                : Colors.red.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: caught ? Colors.green : Colors.red),
+            color: const Color(0xFF283618),
+            borderRadius: BorderRadius.circular(25),
+            border: Border.all(
+              color: totalVictory
+                  ? sageGreen
+                  : Colors.redAccent.withOpacity(0.5),
+            ),
           ),
           child: Column(
             children: [
-              Icon(
-                caught ? Icons.verified : Icons.gpp_bad,
-                size: 50,
-                color: caught ? Colors.green : Colors.red,
+              Text(
+                totalVictory ? "MISSION ACCOMPLISHED" : "MISSION FAILED",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: totalVictory ? sageGreen : Colors.redAccent,
+                  letterSpacing: 2,
+                ),
+              ),
+              const Divider(color: Colors.white10, height: 30),
+              const Text(
+                "THE SECRET WORD WAS",
+                style: TextStyle(
+                  color: Colors.white38,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                secretWord.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  color: clayColor,
+                ),
               ),
               const SizedBox(height: 10),
               Text(
-                caught ? "IMPOSTER CAUGHT!" : "INNOCENT KILLED!",
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: caught ? Colors.green : Colors.red,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                caught
-                    ? "${selectedPlayer!.name} was the liar."
-                    : "The real imposter was: $imposterNames",
-                textAlign: TextAlign.center,
+                "You caught $caughtCount/${widget.imposterCount} imposters",
                 style: const TextStyle(color: Colors.white70),
               ),
             ],
@@ -222,8 +321,11 @@ class _VotingScreenState extends State<VotingScreen> {
                 onPressed: () =>
                     Navigator.of(context).popUntil((route) => route.isFirst),
                 child: const Text(
-                  "NEW GAME",
-                  style: TextStyle(color: Colors.white54),
+                  "QUIT",
+                  style: TextStyle(
+                    color: Colors.white38,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -231,11 +333,18 @@ class _VotingScreenState extends State<VotingScreen> {
               child: ElevatedButton(
                 onPressed: _playAgain,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigoAccent,
+                  backgroundColor: clayColor,
+                  minimumSize: const Size(0, 55),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
                 ),
-                child: const Text(
+                child: Text(
                   "PLAY AGAIN",
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(
+                    color: bgNavyGreen,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ),
@@ -245,103 +354,29 @@ class _VotingScreenState extends State<VotingScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    _countdownTimer?.cancel(); // Kill the timer if the screen is closed
-    super.dispose();
-  }
-
-  int _countdown = 3;
-  late Timer _countdownTimer;
-
-  void _start_RevealSequence() {
-    if (selectedPlayer == null) return;
-
-    setState(() {
-      _countdown = 3; // Reset countdown to 3
-      isAnimating = true;
-    });
-
-    // Start a timer that ticks every 1 second
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_countdown > 1) {
-        setState(() {
-          _countdown--;
-        });
-      } else {
-        // When it hits 0, stop the timer and show the result
-        timer.cancel();
-        setState(() {
-          isAnimating = false;
-          revealed = true;
-        });
-      }
-    });
-  }
-
   Widget _buildSuspenseOverlay() {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      color: Colors.black.withOpacity(
-        0.95,
-      ), // Slightly see-through for a ghost effect
+      color: Colors.black.withOpacity(0.9),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Pulsing Red Light Effect
-          TweenAnimationBuilder(
-            tween: Tween<double>(begin: 0.5, end: 1.0),
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-            builder: (context, double value, child) {
-              return Transform.scale(
-                scale: value,
-                child: Container(
-                  padding: const EdgeInsets.all(40),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.redAccent.withOpacity(
-                          0.5 * (1 - value + 0.5),
-                        ),
-                        blurRadius: 50,
-                        spreadRadius: 20,
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    "$_countdown",
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 100,
-                      fontWeight: FontWeight.w900,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 50),
-          // Glitchy Suspense Text
-          const Text(
-            "WERE THEY THE IMPOSTER?",
+          Text(
+            "$_countdown",
             style: TextStyle(
-              color: Colors.redAccent,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 8,
+              color: clayColor,
+              fontSize: 120,
+              fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 20),
           const Text(
-            "THE VOTE IS FINAL...",
+            "ANALYZING BIOMETRICS...",
             style: TextStyle(
-              color: Colors.white24,
-              fontSize: 14,
-              letterSpacing: 2,
+              color: Colors.redAccent,
+              letterSpacing: 4,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ],
