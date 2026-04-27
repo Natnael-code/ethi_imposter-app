@@ -75,7 +75,6 @@ class _SetupScreenState extends State<SetupScreen> {
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 20),
-
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -86,16 +85,13 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 10),
-
               ListTile(
                 leading: const Icon(Icons.email),
                 title: const Text('ui designer'),
                 subtitle: const Text('sintayehu2221@gmail.com'),
                 onTap: () => _sendEmail('sintayehu2221@gmail.com'),
               ),
-
               ListTile(
                 leading: const Icon(Icons.group),
                 title: const Text('backend dev'),
@@ -115,7 +111,7 @@ class _SetupScreenState extends State<SetupScreen> {
       backgroundColor: Colors.transparent,
 
       appBar: AppBar(
-        backgroundColor: Colors.black.withOpacity(0.45),
+        backgroundColor: Colors.black.withOpacity(0.25),
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
         title: const Text(
@@ -135,7 +131,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
       body: Stack(
         children: [
-          // BACKGROUND IMAGE
+          /// BACKGROUND IMAGE (LOW INTENSITY)
           Positioned.fill(
             child: Image.asset(
               'assets/images/ethiopia_bg.jpg',
@@ -143,48 +139,45 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
           ),
 
-          // DARK OVERLAY (BETTER CONTRAST)
+          /// LIGHT OVERLAY (LESS DARK → MORE VISIBLE)
           Positioned.fill(
             child: Container(
-              color: Colors.black.withOpacity(0.45),
+              color: Colors.black.withOpacity(0.25),
             ),
           ),
 
-          // GRID
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _SubtleGridPainter(
-                lineColor: Colors.white.withOpacity(0.06),
-                gridSize: 26,
-                strokeWidth: 1,
-              ),
-            ),
-          ),
-
-          // CONTENT
+          /// CONTENT
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 130),
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  /// HEADER
                   const Text(
                     'Add Players',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: 26,
                       fontWeight: FontWeight.w900,
                       color: Colors.white,
-                      shadows: [
-                        Shadow(
-                          blurRadius: 8,
-                          color: Colors.black,
-                          offset: Offset(2, 2),
-                        )
-                      ],
                     ),
                   ),
-                  const SizedBox(height: 12),
 
+                  const SizedBox(height: 6),
+
+                  /// PLAYER COUNT
+                  Text(
+                    'Players: ${players.length}   (3–20)',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.9),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  /// PLAYER LIST
                   ListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -193,22 +186,44 @@ class _SetupScreenState extends State<SetupScreen> {
                       final p = players[idx];
 
                       return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Container(
-                          height: 58,
+                          height: 70,
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.18),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.35),
-                            ),
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.25),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.person, color: Colors.white),
-                              const SizedBox(width: 10),
+                              /// NUMBER BOX (BLUE)
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: Colors.blue,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  '${idx + 1}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
 
+                              const SizedBox(width: 12),
+
+                              /// TEXT FIELD
                               Expanded(
                                 child: TextField(
                                   key: ValueKey(p.id),
@@ -216,20 +231,16 @@ class _SetupScreenState extends State<SetupScreen> {
                                   controller:
                                       TextEditingController(text: p.name),
                                   style: const TextStyle(
-                                    color: Colors.white,
+                                    color: Colors.black,
                                     fontWeight: FontWeight.w600,
                                   ),
-                                  decoration: InputDecoration(
+                                  decoration: const InputDecoration(
                                     border: InputBorder.none,
-                                    hintText: 'Player ${idx + 1}',
-                                    hintStyle: TextStyle(
-                                      color: Colors.white.withOpacity(0.85),
-                                      fontWeight: FontWeight.w600,
-                                    ),
                                   ),
                                 ),
                               ),
 
+                              /// DELETE
                               IconButton(
                                 onPressed: () => _removePlayer(idx),
                                 icon: const Icon(Icons.delete,
@@ -244,25 +255,22 @@ class _SetupScreenState extends State<SetupScreen> {
 
                   const SizedBox(height: 16),
 
-                  // ADD PLAYER BUTTON (MORE VISIBLE)
+                  /// ADD BUTTON
                   Center(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.20),
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: Colors.white30),
-                      ),
-                      child: TextButton.icon(
-                        onPressed: _addPlayer,
-                        icon: const Icon(Icons.add, color: Colors.white),
-                        label: const Text(
-                          'Add Player',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 30, vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
                         ),
+                      ),
+                      onPressed: _addPlayer,
+                      icon: const Icon(Icons.add),
+                      label: const Text(
+                        'Add Player',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -271,7 +279,7 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
           ),
 
-          // START BUTTON (MORE VISIBLE + MEDIUM SIZE)
+          /// START BUTTON
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
@@ -282,7 +290,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   padding: const EdgeInsets.symmetric(
                       horizontal: 65, vertical: 20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Colors.blue,
                     borderRadius: BorderRadius.circular(40),
                     boxShadow: const [
                       BoxShadow(color: Colors.black54, blurRadius: 14),
@@ -293,7 +301,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 20,
-                      color: Colors.black,
+                      color: Colors.white,
                     ),
                   ),
                 ),
