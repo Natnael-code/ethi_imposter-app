@@ -5,6 +5,7 @@ import '../data/game_data.dart';
 import '../game_logic.dart';
 import './word_reveal_screen.dart';
 import 'dart:math';
+import 'dart:ui'; // Added for the blur effect
 
 class CategoryScreen extends StatefulWidget {
   final List<Player> players;
@@ -35,7 +36,12 @@ class _CategoryScreenState extends State<CategoryScreen> {
   }
 
   bool _isPremium(String name) {
-    List<String> premiumNames = ['Celebrities', 'Cities', 'Countries', 'Body & Health'];
+    List<String> premiumNames = [
+      'Celebrities',
+      'Cities',
+      'Countries',
+      'Body & Health'
+    ];
     return premiumNames.contains(name);
   }
 
@@ -92,6 +98,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
     return Scaffold(
       backgroundColor: screenBgColor,
       appBar: AppBar(
+        // EDIT 6: Made back button visible with specific color
+        iconTheme: const IconThemeData(color: Color(0xFFD4A373)),
         title: const Text(
           'CATEGORY SELECTION',
           style: TextStyle(
@@ -115,29 +123,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 children: [
                   const SizedBox(height: 10),
 
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text("Unlock Premium Categories", style: TextStyle(color: Colors.white, fontSize: 12)),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [Color(0xFFF4D03F), Color(0xFFF39C12)]),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Text("UPGRADE 💎", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                        )
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 30),
+                  // EDIT 1: Removed Premium/Upgrade Header
 
                   _buildSectionHeader("GAME RULES"),
                   const SizedBox(height: 12),
@@ -153,9 +139,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
                       children: [
                         _buildToggleControl(
                           label: "UNKNOWN IMPOSTER COUNT",
-                          subtitle: "The game picks 1-${min(widget.players.length - 2, 3)} imposters secretly.",
+                          subtitle:
+                              "The game picks 1-${min(widget.players.length - 2, 3)} imposters secretly.",
                           value: isRandomImposter,
-                          onChanged: (val) => setState(() => isRandomImposter = val),
+                          onChanged: (val) =>
+                              setState(() => isRandomImposter = val),
                         ),
                         const Divider(color: Colors.white10, height: 30),
                         Opacity(
@@ -165,8 +153,14 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             value: isRandomImposter ? "?" : "$imposterCount",
                             icon: Icons.security_rounded,
                             color: clayColor,
-                            onDecrement: isRandomImposter ? null : () => setState(() => imposterCount > 1 ? imposterCount-- : null),
-                            onIncrement: isRandomImposter ? null : () => setState(() => imposterCount < 4 ? imposterCount++ : null),
+                            onDecrement: isRandomImposter
+                                ? null
+                                : () => setState(() =>
+                                    imposterCount > 1 ? imposterCount-- : null),
+                            onIncrement: isRandomImposter
+                                ? null
+                                : () => setState(() =>
+                                    imposterCount < 4 ? imposterCount++ : null),
                           ),
                         ),
                         const Divider(color: Colors.white10, height: 30),
@@ -175,8 +169,10 @@ class _CategoryScreenState extends State<CategoryScreen> {
                           value: "$gameTimeMinutes:00",
                           icon: Icons.access_time_filled_rounded,
                           color: sageGreen,
-                          onDecrement: () => setState(() => gameTimeMinutes > 1 ? gameTimeMinutes-- : null),
-                          onIncrement: () => setState(() => gameTimeMinutes < 15 ? gameTimeMinutes++ : null),
+                          onDecrement: () => setState(() =>
+                              gameTimeMinutes > 1 ? gameTimeMinutes-- : null),
+                          onIncrement: () => setState(() =>
+                              gameTimeMinutes < 15 ? gameTimeMinutes++ : null),
                         ),
                       ],
                     ),
@@ -190,9 +186,10 @@ class _CategoryScreenState extends State<CategoryScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: categories.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      childAspectRatio: 0.9,
+                      childAspectRatio: 0.95, // Adjusted for big icons
                       crossAxisSpacing: 16,
                       mainAxisSpacing: 16,
                     ),
@@ -210,91 +207,89 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
   }
 
-  /// ✅ UPDATED: ALL CARDS USE SAME GRADIENT
+  // EDIT 2, 3, 4: Updated card logic
   Widget _buildCategoryCard(Category category) {
     bool isSelected = category.selected;
     bool isPremium = _isPremium(category.name);
 
+    // Using a vibrant Cyan/Sky Blue for the glow effect
+    const Color glowColor = Color(0xFF00BFFF);
+
     return GestureDetector(
       onTap: () => setState(() => category.selected = !category.selected),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22),
+          // Transparent but visible Blue (matches dark bg while standing out)
+          color: glowColor.withOpacity(0.08),
 
-          /// 🔥 NEW GRADIENT (ALL CARDS)
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF6A11CB), // Purple
-              Color(0xFF00BFA6), // Teal / Greenish-blue
-            ],
+          // Border: Red if selected, otherwise a soft blue glow
+          border: Border.all(
+            color: isSelected ? Colors.redAccent : glowColor.withOpacity(0.3),
+            width: isSelected ? 2.5 : 1,
           ),
 
-          border: isSelected
-              ? Border.all(color: Colors.redAccent, width: 3)
-              : Border.all(color: Colors.white.withOpacity(0.1), width: 1),
-
+          // The Shadow Box Glow
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            )
+              color: isSelected
+                  ? Colors.redAccent.withOpacity(0.2)
+                  : glowColor.withOpacity(0.15),
+              blurRadius: 15,
+              spreadRadius: 1,
+              offset: const Offset(0, 0), // Centered glow
+            ),
           ],
         ),
         child: Stack(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(12.0),
+            // Center Content: Name on top, Emoji below
+            Center(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    category.name,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const Spacer(),
-                  Center(
-                    child: CircleAvatar(
-                      radius: 25,
-                      backgroundColor: Colors.white.withOpacity(0.2),
-                      child: Text(category.emoji, style: const TextStyle(fontSize: 24)),
+                    category.name.toUpperCase(),
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.9),
+                      fontWeight: FontWeight.w900,
+                      fontSize: 11,
+                      letterSpacing: 1.2,
                     ),
+                    textAlign: TextAlign.center,
                   ),
-                  const Spacer(),
-                  Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Text(
-                      "${category.words.length} words",
-                      style: const TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
+                  const SizedBox(height: 12),
+                  // Big Emoji
+                  Text(
+                    category.emoji,
+                    style: const TextStyle(fontSize: 45),
                   ),
                 ],
               ),
             ),
 
+            // Premium Diamond (Subtle)
             if (isPremium)
               Positioned(
-                top: 8,
-                right: 8,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(color: Colors.orangeAccent, shape: BoxShape.circle),
-                  child: const Icon(Icons.diamond, size: 14, color: Colors.white),
-                ),
+                top: 10,
+                right: 10,
+                child: Icon(Icons.diamond_outlined,
+                    size: 12, color: glowColor.withOpacity(0.5)),
               ),
 
+            // Red Selection Checkmark
             if (isSelected)
               Positioned(
-                bottom: 8,
-                right: 8,
+                top: 10,
+                left: 10,
                 child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
-                  child: const Icon(Icons.check, size: 16, color: Colors.white),
+                  padding: const EdgeInsets.all(2),
+                  decoration: const BoxDecoration(
+                    color: Colors.redAccent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.check, size: 14, color: Colors.white),
                 ),
               ),
           ],
@@ -303,6 +298,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
   }
 
+  // EDIT 5: Shortened button text
   Widget _buildBottomButton(int count) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
@@ -320,40 +316,81 @@ class _CategoryScreenState extends State<CategoryScreen> {
           foregroundColor: Colors.white,
           disabledBackgroundColor: Colors.white10,
           minimumSize: const Size(double.infinity, 60),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         ),
         child: Text(
-          count > 0 ? "$count Packs Selected - Done →" : "Select Packs",
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          count > 0 ? "START WITH $count PACKS" : "SELECT PACKS",
+          style: const TextStyle(
+              fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1),
         ),
       ),
     );
   }
 
-  Widget _buildToggleControl({required String label, required String subtitle, required bool value, required Function(bool) onChanged}) {
+  Widget _buildToggleControl(
+      {required String label,
+      required String subtitle,
+      required bool value,
+      required Function(bool) onChanged}) {
     return Row(
       children: [
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-          Text(subtitle, style: const TextStyle(color: Colors.white38, fontSize: 10)),
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13)),
+          Text(subtitle,
+              style: const TextStyle(color: Colors.white38, fontSize: 10)),
         ])),
-        Switch(value: value, onChanged: onChanged, activeColor: clayColor, activeTrackColor: clayColor.withOpacity(0.3)),
+        Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: clayColor,
+            activeTrackColor: clayColor.withOpacity(0.3)),
       ],
     );
   }
 
   Widget _buildSectionHeader(String title) {
-    return Text(title, style: TextStyle(color: sageGreen, fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.5));
+    return Text(title,
+        style: TextStyle(
+            color: sageGreen,
+            fontWeight: FontWeight.w800,
+            fontSize: 12,
+            letterSpacing: 1.5));
   }
 
-  Widget _buildSettingControl({required String label, required String value, required VoidCallback? onDecrement, required VoidCallback? onIncrement, required IconData icon, required Color color}) {
+  Widget _buildSettingControl(
+      {required String label,
+      required String value,
+      required VoidCallback? onDecrement,
+      required VoidCallback? onIncrement,
+      required IconData icon,
+      required Color color}) {
     return Row(
       children: [
-        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(16)), child: Icon(icon, color: color, size: 22)),
+        Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(16)),
+            child: Icon(icon, color: color, size: 22)),
         const SizedBox(width: 16),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold)),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.white38,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold)),
+          Text(value,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900)),
         ]),
         const Spacer(),
         _counterBtn(Icons.remove, onDecrement),
@@ -367,9 +404,14 @@ class _CategoryScreenState extends State<CategoryScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 38, width: 38,
-        decoration: BoxDecoration(color: Colors.white.withOpacity(0.05), shape: BoxShape.circle, border: Border.all(color: Colors.white10)),
-        child: Icon(icon, color: onTap == null ? Colors.white24 : Colors.white, size: 18),
+        height: 38,
+        width: 38,
+        decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.05),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white10)),
+        child: Icon(icon,
+            color: onTap == null ? Colors.white24 : Colors.white, size: 18),
       ),
     );
   }

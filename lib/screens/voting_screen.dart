@@ -23,14 +23,12 @@ class VotingScreen extends StatefulWidget {
 }
 
 class _VotingScreenState extends State<VotingScreen> {
-  // 1. CHANGED: Now using a list to track multiple votes
   List<Player> selectedPlayers = [];
   bool isAnimating = false;
   bool revealed = false;
   int _countdown = 3;
   Timer? _countdownTimer;
 
-  // Colors to match your Earthy vibe
   final Color bgNavyGreen = const Color(0xFF1B2420);
   final Color clayColor = const Color(0xFFD4A373);
   final Color sageGreen = const Color(0xFFCCD5AE);
@@ -162,17 +160,18 @@ class _VotingScreenState extends State<VotingScreen> {
         final p = widget.players[i];
         final isSelected = selectedPlayers.contains(p);
 
-        // After reveal, highlight correct and incorrect guesses
         Color cardColor = Colors.white.withOpacity(0.05);
         Color borderColor = Colors.white10;
 
         if (revealed) {
+          // Simple logic: If they are the imposter, they should be Green.
+          // If you picked a non-imposter, they show as Red.
           if (p.isImposter) {
+            cardColor = Colors.green.withOpacity(0.2);
+            borderColor = Colors.green;
+          } else if (isSelected && !p.isImposter) {
             cardColor = Colors.redAccent.withOpacity(0.2);
             borderColor = Colors.redAccent;
-          } else if (isSelected && !p.isImposter) {
-            cardColor = Colors.orangeAccent.withOpacity(0.1);
-            borderColor = Colors.orangeAccent;
           }
         } else if (isSelected) {
           cardColor = clayColor.withOpacity(0.2);
@@ -189,19 +188,15 @@ class _VotingScreenState extends State<VotingScreen> {
               color: cardColor,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: borderColor, width: 2),
-              boxShadow: isSelected && !revealed
-                  ? [
-                      BoxShadow(
-                        color: clayColor.withOpacity(0.2),
-                        blurRadius: 10,
-                      ),
-                    ]
-                  : [],
             ),
             child: Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: isSelected ? clayColor : Colors.white10,
+                  backgroundColor: isSelected
+                      ? (revealed && !p.isImposter
+                          ? Colors.redAccent
+                          : clayColor)
+                      : Colors.white10,
                   child: Text(
                     p.name[0],
                     style: TextStyle(
@@ -219,10 +214,13 @@ class _VotingScreenState extends State<VotingScreen> {
                   ),
                 ),
                 const Spacer(),
-                if (revealed && p.isImposter)
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    color: Colors.redAccent,
+                // Icon Logic
+                if (revealed)
+                  Icon(
+                    p.isImposter
+                        ? Icons.check_circle
+                        : (isSelected ? Icons.cancel : null),
+                    color: p.isImposter ? Colors.green : Colors.redAccent,
                   ),
                 if (!revealed && isSelected)
                   Icon(Icons.check_circle, color: clayColor),
@@ -255,13 +253,14 @@ class _VotingScreenState extends State<VotingScreen> {
   }
 
   Widget _buildFinalResult() {
-    // Check if ALL selected players are imposters
     int caughtCount = selectedPlayers.where((p) => p.isImposter).length;
     bool totalVictory = caughtCount == widget.imposterCount;
 
-    // Get the word (assumes all players had the same word)
     String secretWord =
         widget.players.firstWhere((p) => !p.isImposter).secretWord ?? "Unknown";
+
+    // UPDATED: Create a string of all imposter names
+    String imposterNames = realImposters.map((p) => p.name).join(", ");
 
     return Column(
       children: [
@@ -272,9 +271,8 @@ class _VotingScreenState extends State<VotingScreen> {
             color: const Color(0xFF283618),
             borderRadius: BorderRadius.circular(25),
             border: Border.all(
-              color: totalVictory
-                  ? sageGreen
-                  : Colors.redAccent.withOpacity(0.5),
+              color:
+                  totalVictory ? sageGreen : Colors.redAccent.withOpacity(0.5),
             ),
           ),
           child: Column(
@@ -306,9 +304,17 @@ class _VotingScreenState extends State<VotingScreen> {
                 ),
               ),
               const SizedBox(height: 10),
+              // UPDATED: Show caught count AND names
               Text(
                 "You caught $caughtCount/${widget.imposterCount} imposters",
-                style: const TextStyle(color: Colors.white70),
+                style: const TextStyle(
+                    color: Colors.white70, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                "Imposters: $imposterNames",
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
+                textAlign: TextAlign.center,
               ),
             ],
           ),
