@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'dart:ui'; // Required for PointMode and Grid Painting
 import 'package:url_launcher/url_launcher.dart';
 import '../models/player.dart';
-import '../widgets/custom_button.dart';
 import 'category_screen.dart';
 
 class SetupScreen extends StatefulWidget {
@@ -46,7 +46,6 @@ class _SetupScreenState extends State<SetupScreen> {
       );
       return;
     }
-
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => CategoryScreen(players: players)),
@@ -58,250 +57,171 @@ class _SetupScreenState extends State<SetupScreen> {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
-  void _openSettings() {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-      ),
-      builder: (_) {
-        return Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+  @override
+  Widget build(BuildContext context) {
+    // Unearthly Bright Brown Color
+    const Color primaryBackground = Color(0xFF0F172A);
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          // 1. Unearthly Background Base
+          Positioned.fill(
+            child: Container(color: primaryBackground),
+          ),
+
+          Column(
             children: [
-              const Text(
-                'Settings',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Contact Us',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+              // Header with Floating Back Button
+              SafeArea(
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _floatingCircleBtn(
+                        icon: Icons.arrow_back_ios_new,
+                        onTap: () => Navigator.pop(context),
+                      ),
+                      const Text(
+                        'PLAYER SETUP',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.5,
+                          color: Color.fromARGB(255, 255, 255, 255),
+                        ),
+                      ),
+                      _floatingCircleBtn(
+                        icon: Icons.email_rounded,
+                        onTap: () => _sendEmail('sintayehu2221@gmail.com'),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
-              ListTile(
-                leading: const Icon(Icons.email),
-                title: const Text('ui designer'),
-                subtitle: const Text('sintayehu2221@gmail.com'),
-                onTap: () => _sendEmail('sintayehu2221@gmail.com'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.group),
-                title: const Text('backend dev'),
-                subtitle: const Text('hnatnael73@gmail.com'),
-                onTap: () => _sendEmail('hnatnael73@gmail.com'),
+
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+                  child: Column(
+                    children: [
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: players.length,
+                        itemBuilder: (ctx, idx) {
+                          final p = players[idx];
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 15),
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              // CHANGE 2: Made text field background transparent
+                              color: const Color.fromARGB(255, 252, 249, 249)
+                                  .withOpacity(1),
+                              borderRadius: BorderRadius.circular(25),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.4),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 5),
+                                )
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                const SizedBox(width: 15),
+                                Expanded(
+                                  child: TextField(
+                                    key: ValueKey(p.id),
+                                    onChanged: (val) => p.name = val,
+                                    controller:
+                                        TextEditingController(text: p.name),
+                                    style: const TextStyle(
+                                        color: Color.fromARGB(255, 0, 0, 0),
+                                        fontWeight: FontWeight.bold),
+                                    decoration: const InputDecoration(
+                                      border: InputBorder.none,
+                                      hintText: "Enter Name",
+                                      hintStyle:
+                                          TextStyle(color: Colors.white38),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: () => _removePlayer(idx),
+                                  icon: const Icon(Icons.remove_circle,
+                                      color: Colors.redAccent, size: 28),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+
+                      const SizedBox(height: 15),
+
+                      // Floating Add Button
+                      GestureDetector(
+                        onTap: _addPlayer,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 25, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: const [
+                              BoxShadow(color: Colors.black26, blurRadius: 8)
+                            ],
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.add_circle, color: Colors.black),
+                              SizedBox(width: 8),
+                              Text("ADD PLAYER",
+                                  style:
+                                      TextStyle(fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
-        );
-      },
-    );
-  }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-
-      appBar: AppBar(
-        backgroundColor: Colors.black.withOpacity(0.25),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
-          'Player Setup',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings, color: Colors.white),
-            onPressed: _openSettings,
-          )
-        ],
-      ),
-
-      body: Stack(
-        children: [
-          /// BACKGROUND IMAGE (LOW INTENSITY)
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/ethiopia_bg.jpg',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          /// LIGHT OVERLAY (LESS DARK → MORE VISIBLE)
-          Positioned.fill(
-            child: Container(
-              color: Colors.black.withOpacity(0.25),
-            ),
-          ),
-
-          /// CONTENT
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 130),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  /// HEADER
-                  const Text(
-                    'Add Players',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                    ),
-                  ),
-
-                  const SizedBox(height: 6),
-
-                  /// PLAYER COUNT
-                  Text(
-                    'Players: ${players.length}   (3–20)',
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  /// PLAYER LIST
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: players.length,
-                    itemBuilder: (ctx, idx) {
-                      final p = players[idx];
-
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Container(
-                          height: 70,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(18),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.25),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              /// NUMBER BOX (BLUE)
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  color: Colors.blue,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  '${idx + 1}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-
-                              const SizedBox(width: 12),
-
-                              /// TEXT FIELD
-                              Expanded(
-                                child: TextField(
-                                  key: ValueKey(p.id),
-                                  onChanged: (val) => p.name = val,
-                                  controller:
-                                      TextEditingController(text: p.name),
-                                  style: const TextStyle(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  decoration: const InputDecoration(
-                                    border: InputBorder.none,
-                                  ),
-                                ),
-                              ),
-
-                              /// DELETE
-                              IconButton(
-                                onPressed: () => _removePlayer(idx),
-                                icon: const Icon(Icons.delete,
-                                    color: Colors.redAccent),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  /// ADD BUTTON
-                  Center(
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 30, vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      onPressed: _addPlayer,
-                      icon: const Icon(Icons.add),
-                      label: const Text(
-                        'Add Player',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          /// START BUTTON
+          // 3. Bottom CONTINUE Button
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 25),
+              padding: const EdgeInsets.fromLTRB(30, 0, 30, 0),
               child: GestureDetector(
                 onTap: _nextStep,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 65, vertical: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.blue,
-                    borderRadius: BorderRadius.circular(40),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black54, blurRadius: 14),
+                  width: double.infinity,
+                  height: 75,
+                  decoration: const BoxDecoration(
+                    // CHANGE 3: Changed bottom button to White
+                    color: Colors.white,
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(35)),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black38, blurRadius: 15)
                     ],
                   ),
+                  alignment: Alignment.center,
                   child: const Text(
-                    'START',
+                    'CONTINUE',
                     style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                      color: Colors.white,
+                      // CHANGE 3b: Text on white button must be dark
+                      color: Colors.black,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 3,
                     ),
                   ),
                 ),
@@ -312,22 +232,26 @@ class _SetupScreenState extends State<SetupScreen> {
       ),
     );
   }
-}
 
-class _SubtleGridPainter extends CustomPainter {
-  final Color lineColor;
-  final double gridSize;
-  final double strokeWidth;
-
-  _SubtleGridPainter({
-    required this.lineColor,
-    required this.gridSize,
-    required this.strokeWidth,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {}
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  Widget _floatingCircleBtn(
+      {required IconData icon, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.15),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            )
+          ],
+        ),
+        child: Icon(icon, color: Colors.black, size: 20),
+      ),
+    );
+  }
 }

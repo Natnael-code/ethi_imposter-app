@@ -378,7 +378,7 @@ class _VotingScreenState extends State<VotingScreen> {
           ),
           const SizedBox(height: 20),
           const Text(
-            "ANALYZING BIOMETRICS...",
+            "REVEALING THE IMPOSTER...",
             style: TextStyle(
               color: Colors.redAccent,
               letterSpacing: 4,

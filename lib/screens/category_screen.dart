@@ -210,41 +210,45 @@ class _CategoryScreenState extends State<CategoryScreen> {
   // EDIT 2, 3, 4: Updated card logic
   Widget _buildCategoryCard(Category category) {
     bool isSelected = category.selected;
-    bool isPremium = _isPremium(category.name);
 
-    // Using a vibrant Cyan/Sky Blue for the glow effect
-    const Color glowColor = Color(0xFF00BFFF);
+    // Professional Designer Palette
+    const Color normalWhiteBox = Colors.white; // The "White King" base
+    const Color selectedColor = Colors.redAccent;
 
     return GestureDetector(
       onTap: () => setState(() => category.selected = !category.selected),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOut,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          // Transparent but visible Blue (matches dark bg while standing out)
-          color: glowColor.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(24),
 
-          // Border: Red if selected, otherwise a soft blue glow
+          // NORMAL: Soft White Glass | SELECTED: Sharp Red Glass
+          color: isSelected
+              ? selectedColor.withOpacity(0.15)
+              : const Color.fromARGB(255, 212, 163, 115).withOpacity(0.1),
+
+          // BORDER: Sharp Red vs Subtle White
           border: Border.all(
-            color: isSelected ? Colors.redAccent : glowColor.withOpacity(0.3),
-            width: isSelected ? 2.5 : 1,
+            color: isSelected ? selectedColor : normalWhiteBox.withOpacity(0.2),
+            width: isSelected ? 2.5 : 1.2,
           ),
 
-          // The Shadow Box Glow
+          // GLOW EFFECT (The "Hover" vibe)
           boxShadow: [
             BoxShadow(
               color: isSelected
-                  ? Colors.redAccent.withOpacity(0.2)
-                  : glowColor.withOpacity(0.15),
-              blurRadius: 15,
-              spreadRadius: 1,
-              offset: const Offset(0, 0), // Centered glow
+                  ? selectedColor.withOpacity(0.3)
+                  : normalWhiteBox.withOpacity(0.05),
+              blurRadius: isSelected ? 20 : 10,
+              spreadRadius: isSelected ? 2 : 0,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Stack(
           children: [
-            // Center Content: Name on top, Emoji below
+            // Center Content
             Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -252,10 +256,15 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   Text(
                     category.name.toUpperCase(),
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white,
                       fontWeight: FontWeight.w900,
                       fontSize: 11,
-                      letterSpacing: 1.2,
+                      letterSpacing: 1.5,
+                      // Adding a tiny shadow to text makes it pop off the glass
+                      shadows: [
+                        if (isSelected)
+                          const Shadow(color: Colors.black26, blurRadius: 5)
+                      ],
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -263,31 +272,26 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   // Big Emoji
                   Text(
                     category.emoji,
-                    style: const TextStyle(fontSize: 45),
+                    style: const TextStyle(
+                        fontSize: 48), // Slightly larger for impact
                   ),
                 ],
               ),
             ),
 
-            // Premium Diamond (Subtle)
-            if (isPremium)
-              Positioned(
-                top: 10,
-                right: 10,
-                child: Icon(Icons.diamond_outlined,
-                    size: 12, color: glowColor.withOpacity(0.5)),
-              ),
-
-            // Red Selection Checkmark
+            // Red Selection Checkmark (Top Left)
             if (isSelected)
               Positioned(
-                top: 10,
-                left: 10,
+                top: 12,
+                left: 12,
                 child: Container(
-                  padding: const EdgeInsets.all(2),
+                  padding: const EdgeInsets.all(3),
                   decoration: const BoxDecoration(
-                    color: Colors.redAccent,
+                    color: selectedColor,
                     shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(color: Colors.black26, blurRadius: 4)
+                    ],
                   ),
                   child: const Icon(Icons.check, size: 14, color: Colors.white),
                 ),
