@@ -24,9 +24,32 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
 
+  # ✅ ADD THIS (for splash screen)
+  flutter_native_splash: ^2.4.0
+
+  # ✅ ADD THIS (for app icon)
+  flutter_launcher_icons: ^0.13.1
+
+
+# ✅ SPLASH CONFIG
+flutter_native_splash:
+  color: "#1B2420"
+  image: assets/images/splash.png
+  android: true
+  ios: true
+
+
+# ✅ APP ICON CONFIG
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/splash.png"
+
+
 flutter:
   uses-material-design: true
 
-  # ✅ ADD THIS SECTION
+  # ✅ YOUR ASSETS
   assets:
     - assets/images/ethiopia_bg.jpg
+    - assets/images/splash.png
