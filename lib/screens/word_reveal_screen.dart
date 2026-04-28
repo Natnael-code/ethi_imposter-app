@@ -29,6 +29,8 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
   Timer? _timer;
   bool _gameStarted = false;
   late List<Player> randomizedPlayers;
+  // NEW FEATURE: Added variable to store the randomly chosen first speaker
+  String? firstSpeaker;
 
   @override
   void initState() {
@@ -38,7 +40,11 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
   }
 
   void _startCountdown() {
-    setState(() => _gameStarted = true);
+    setState(() {
+      _gameStarted = true;
+      // NEW FEATURE: Randomly choose who starts the game
+      firstSpeaker = (List.from(widget.players)..shuffle()).first.name;
+    });
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_secondsRemaining > 0) {
         setState(() => _secondsRemaining--);
@@ -100,6 +106,32 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // NEW FEATURE: Showing who starts the game
+              Text(
+                "FIRST SPEAKER",
+                style: TextStyle(
+                  color: const Color(0xFFD4A373).withOpacity(0.6),
+                  fontSize: 14,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                firstSpeaker?.toUpperCase() ?? "",
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 40),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 60.0),
+                child: Divider(color: Colors.white10, thickness: 1),
+              ),
+              const SizedBox(height: 40),
               const Text(
                 "TIME REMAINING",
                 style: TextStyle(
@@ -187,8 +219,8 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
                   // Dynamic Glow Color
                   Color glowColor = isBack
                       ? (currentPlayer.isImposter
-                            ? Colors.redAccent
-                            : const Color(0xFFCCD5AE))
+                          ? Colors.redAccent
+                          : const Color(0xFFCCD5AE))
                       : Colors.black45;
 
                   return Transform(
