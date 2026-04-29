@@ -42,8 +42,9 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
   void _startCountdown() {
     setState(() {
       _gameStarted = true;
-      // NEW FEATURE: Randomly choose who starts the game
-      firstSpeaker = (List.from(widget.players)..shuffle()).first.name;
+      // FIX/REFINED: Randomly pick one name from the original player list
+      final random = math.Random();
+      firstSpeaker = widget.players[random.nextInt(widget.players.length)].name;
     });
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_secondsRemaining > 0) {

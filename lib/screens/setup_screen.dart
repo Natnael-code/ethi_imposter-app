@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'dart:ui'; // Required for PointMode and Grid Painting
+import 'dart:ui';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/player.dart';
 import 'category_screen.dart';
@@ -13,6 +13,8 @@ class SetupScreen extends StatefulWidget {
 
 class _SetupScreenState extends State<SetupScreen> {
   List<Player> players = [];
+  // ADDED: ScrollController to handle auto-scrolling
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -24,12 +26,26 @@ class _SetupScreenState extends State<SetupScreen> {
     ];
   }
 
+  // ADDED: Logic to scroll to bottom automatically
+  void _scrollToBottom() {
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
   void _addPlayer() {
     if (players.length >= 20) return;
     final int nextIndex = players.length + 1;
     setState(() {
       players.add(Player(id: 'p$nextIndex', name: 'Player $nextIndex'));
     });
+    _scrollToBottom(); // Trigger scroll after adding
   }
 
   void _removePlayer(int index) {
@@ -52,27 +68,64 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
-  Future<void> _sendEmail(String email) async {
-    final Uri uri = Uri.parse('mailto:$email');
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  // CHANGED: Now shows a list of contacts instead of opening one email
+  void _showContactOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E293B),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                "CONTACT CONTRIBUTORS",
+                style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16),
+              ),
+              const SizedBox(height: 20),
+              _contactTile("Sintayehu", "sintayehu2221@gmail.com"),
+              _contactTile("Natnael", "hnatnael73@gmail.com"), // Add yours here
+              const SizedBox(height: 20),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _contactTile(String name, String email) {
+    return ListTile(
+      leading: const Icon(Icons.person, color: Colors.white),
+      title: Text(name, style: const TextStyle(color: Colors.white)),
+      subtitle: Text(email, style: const TextStyle(color: Colors.white70)),
+      trailing: const Icon(Icons.send, color: Colors.blueAccent),
+      onTap: () async {
+        final Uri uri = Uri.parse('mailto:$email');
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+        Navigator.pop(context);
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // Unearthly Bright Brown Color
     const Color primaryBackground = Color(0xFF0F172A);
 
     return Scaffold(
       body: Stack(
         children: [
-          // 1. Unearthly Background Base
           Positioned.fill(
             child: Container(color: primaryBackground),
           ),
-
           Column(
             children: [
-              // Header with Floating Back Button
               SafeArea(
                 child: Padding(
                   padding:
@@ -95,15 +148,15 @@ class _SetupScreenState extends State<SetupScreen> {
                       ),
                       _floatingCircleBtn(
                         icon: Icons.email_rounded,
-                        onTap: () => _sendEmail('sintayehu2221@gmail.com'),
+                        onTap: _showContactOptions, // CHANGED to show list
                       ),
                     ],
                   ),
                 ),
               ),
-
               Expanded(
                 child: SingleChildScrollView(
+                  controller: _scrollController, // ADDED: Controller linked
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
                   child: Column(
                     children: [
@@ -117,7 +170,6 @@ class _SetupScreenState extends State<SetupScreen> {
                             margin: const EdgeInsets.only(bottom: 15),
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              // CHANGE 2: Made text field background transparent
                               color: const Color.fromARGB(255, 252, 249, 249)
                                   .withOpacity(1),
                               borderRadius: BorderRadius.circular(25),
@@ -159,10 +211,7 @@ class _SetupScreenState extends State<SetupScreen> {
                           );
                         },
                       ),
-
                       const SizedBox(height: 15),
-
-                      // Floating Add Button
                       GestureDetector(
                         onTap: _addPlayer,
                         child: Container(
@@ -193,8 +242,6 @@ class _SetupScreenState extends State<SetupScreen> {
               ),
             ],
           ),
-
-          // 3. Bottom CONTINUE Button
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
@@ -205,7 +252,6 @@ class _SetupScreenState extends State<SetupScreen> {
                   width: double.infinity,
                   height: 75,
                   decoration: const BoxDecoration(
-                    // CHANGE 3: Changed bottom button to White
                     color: Colors.white,
                     borderRadius:
                         BorderRadius.vertical(top: Radius.circular(35)),
@@ -217,7 +263,6 @@ class _SetupScreenState extends State<SetupScreen> {
                   child: const Text(
                     'CONTINUE',
                     style: TextStyle(
-                      // CHANGE 3b: Text on white button must be dark
                       color: Colors.black,
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
