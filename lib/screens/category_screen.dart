@@ -35,16 +35,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
     }
   }
 
-  bool _isPremium(String name) {
-    List<String> premiumNames = [
-      'Celebrities',
-      'Cities',
-      'Countries',
-      'Body & Health'
-    ];
-    return premiumNames.contains(name);
-  }
-
   void _startGame() {
     final selectedList = categories.where((c) => c.selected).toList();
     if (selectedList.isEmpty) {

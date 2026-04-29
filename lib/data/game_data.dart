@@ -168,7 +168,7 @@ class GameData {
       id: 'church',
       name: 'church',
       wordCount: 80,
-      emoji: '🎸',
+      emoji: '✝️💒',
       selected: false,
       words: [
         // From your first list
@@ -246,7 +246,7 @@ class GameData {
       id: 'betekersian',
       name: 'Orthodox',
       wordCount: 100,
-      emoji: '⛪',
+      emoji: '☦️💒',
       selected: false,
       words: [
         'አርባዕቱ እንስሳ', 'ሱራፌል', 'ኪሩቤል', 'ሊቀ ካህናት', 'አለቃ መዘምር',
